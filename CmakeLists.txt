@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.16)
+project(authorizationMicroservice LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# Sources and target
+set(SRC_FILES
+  src/main.cpp
+  src/authHandlers.cpp
+  src/authDB.cpp
+)
+
+add_executable(domainLogin ${SRC_FILES})
+
+target_include_directories(domainLogin
+  PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+# Compiler warnings
+if (MSVC)
+  target_compile_options(domainLogin PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(domainLogin PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# Required packages
+find_package(SQLite3 REQUIRED)
+find_package(Threads REQUIRED)
+
+# Optional: libsodium for password hashing and RNG
+find_package(unofficial-sodium CONFIG REQUIRED)
+target_link_libraries(domainLogin PRIVATE unofficial-sodium::sodium)
+
+# Link required libs
+target_link_libraries(domainLogin
+  PRIVATE
+    SQLite::SQLite3
+    Threads::Threads
+)
+
+# Install rule
+install(TARGETS domainLogin RUNTIME DESTINATION bin)
+
+# Export compile commands for IDEs and tools
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
